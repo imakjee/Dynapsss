@@ -1,0 +1,6 @@
+{
+  "name": "Dyno Pass",
+  "description": "Enterprise Retail, Inventory, Warehouse Operations & D365 Backoffice ERP Platform",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
