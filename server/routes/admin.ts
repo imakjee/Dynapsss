@@ -304,7 +304,15 @@ export function createAdminRouter(): Router {
     const db = getDb();
     const user = (req as Request & { currentUser: UserRecord }).currentUser;
     const assigned = db.stores.filter((s) => user.storeIds.length === 0 || user.storeIds.includes(s.storeId));
-    res.json({ success: true, data: assigned.map((s) => ({ ...s, warehouseId: s.warehouseID, name: s.warehouseID })) });
+    res.json({
+      success: true,
+      data: assigned.map((s) => ({
+        ...s,
+        id: s.warehouseID,
+        name: s.storeName,
+        warehouseId: s.warehouseID,
+      })),
+    });
   });
 
   router.get('/Store/Warehouse', (_req, res) => {
@@ -312,6 +320,8 @@ export function createAdminRouter(): Router {
     res.json({
       success: true,
       data: db.stores.map((s) => ({
+        id: s.warehouseID,
+        name: s.warehouseID,
         warehouseId: s.warehouseID,
         warehouseID: s.warehouseID,
         warehouseName: s.storeName,
@@ -336,10 +346,15 @@ export function createAdminRouter(): Router {
 
   router.post('/Domain', (req, res) => {
     const db = getDb();
+    const nextId = Math.max(0, ...db.domains.map((x) => Number(x.id) || 0)) + 1;
     const domain = {
-      id: `dom-${crypto.randomUUID().slice(0, 8)}`,
+      id: nextId,
       domainName: String(req.body?.domainName || '').trim(),
-      description: String(req.body?.description || '').trim(),
+      domainUserName: String(req.body?.domainUserName || '').trim(),
+      password: req.body?.password ? '********' : '',
+      syncInterval: String(req.body?.syncInterval || '6'),
+      startsAt: String(req.body?.startsAt || '08:00'),
+      timezone: String(req.body?.timezone || '(GMT+5:00) Pakistan Standard Time (Asia/Karachi)'),
       isActive: req.body?.isActive !== false,
       createdAt: new Date().toISOString(),
     };
@@ -350,27 +365,37 @@ export function createAdminRouter(): Router {
 
   router.put('/Domain', (req, res) => {
     const db = getDb();
-    const d = db.domains.find((x) => x.id === req.body?.id);
+    const d = db.domains.find((x) => String(x.id) === String(req.body?.id));
     if (!d) {
       res.status(404).json({ success: false, message: 'Domain not found.' });
       return;
     }
-    Object.assign(d, req.body);
+    const { password: _pw, prevPassword: _ppw, ...rest } = req.body ?? {};
+    Object.assign(d, rest);
+    if (req.body?.password) d.password = '********';
     saveDb();
     res.json({ success: true, data: d });
   });
 
   router.delete('/Domain', (req, res) => {
     const db = getDb();
-    const ids: string[] = Array.isArray(req.body) ? req.body : [req.body?.id].filter(Boolean);
-    db.domains = db.domains.filter((d) => !ids.includes(d.id));
+    const ids = (Array.isArray(req.body) ? req.body : [req.body?.id]).map(String);
+    db.domains = db.domains.filter((d) => !ids.includes(String(d.id)));
     saveDb();
     res.json({ success: true });
   });
 
   router.get('/Domain/:id/Users', (_req, res) => {
     const db = getDb();
-    res.json({ success: true, data: db.users.map(sanitizeUser) });
+    res.json(
+      db.users.map((u) => ({
+        id: u.userId,
+        userId: u.userId,
+        adSamAccountName: u.username,
+        displayName: u.fullName,
+        email: u.email,
+      }))
+    );
   });
 
   // --- D365 Client Config ---
@@ -380,7 +405,24 @@ export function createAdminRouter(): Router {
 
   router.post('/D365ClientConfig', (req, res) => {
     const db = getDb();
-    const rec = { id: Date.now(), ...req.body, isActive: Boolean(req.body?.isActive) };
+    const isActive = req.body?.isActive === true || req.body?.isActive === 'Active';
+    const rec = {
+      id: Date.now(),
+      clientId: String(req.body?.clientID ?? req.body?.clientId ?? '').trim(),
+      clientSecret: req.body?.clientSecret ? '********' : '',
+      tenantId: String(req.body?.tenantID ?? req.body?.tenantId ?? '').trim(),
+      resourceUrl: String(req.body?.resourceURL ?? req.body?.resourceUrl ?? '').trim(),
+      serviceUrl: String(req.body?.serviceURL ?? req.body?.serviceUrl ?? '').trim(),
+      applicationType: String(req.body?.applicationType ?? '').trim(),
+      environment: String(req.body?.environment ?? '').trim(),
+      isActive,
+      createdAt: new Date().toISOString(),
+    };
+    if (isActive) {
+      db.d365Configs.forEach((c) => {
+        c.isActive = false;
+      });
+    }
     db.d365Configs.push(rec);
     saveDb();
     res.json({ success: true, data: rec });
@@ -388,17 +430,34 @@ export function createAdminRouter(): Router {
 
   router.put('/D365ClientConfig', (req, res) => {
     const db = getDb();
-    const rec = db.d365Configs.find((c) => c.id === req.body?.id);
-    if (rec) Object.assign(rec, req.body);
-    saveDb();
+    const rec = db.d365Configs.find((c) => String(c.id) === String(req.body?.id));
+    if (rec) {
+      const isActive = req.body?.isActive === true || req.body?.isActive === 'Active';
+      if (isActive) {
+        db.d365Configs.forEach((c) => {
+          c.isActive = false;
+        });
+      }
+      rec.clientId = String(req.body?.clientID ?? req.body?.clientId ?? rec.clientId).trim();
+      if (req.body?.clientSecret && req.body.clientSecret !== '********') {
+        rec.clientSecret = '********';
+      }
+      rec.tenantId = String(req.body?.tenantID ?? req.body?.tenantId ?? rec.tenantId).trim();
+      rec.resourceUrl = String(req.body?.resourceURL ?? req.body?.resourceUrl ?? rec.resourceUrl ?? '').trim();
+      rec.serviceUrl = String(req.body?.serviceURL ?? req.body?.serviceUrl ?? rec.serviceUrl ?? '').trim();
+      rec.applicationType = String(req.body?.applicationType ?? rec.applicationType ?? '').trim();
+      rec.environment = String(req.body?.environment ?? rec.environment ?? '').trim();
+      rec.isActive = isActive;
+      saveDb();
+    }
     res.json({ success: true, data: rec });
   });
 
   router.patch('/D365ClientConfig/:id/activate', (req, res) => {
     const db = getDb();
-    const id = Number(req.params.id);
+    const id = req.params.id;
     db.d365Configs.forEach((c) => {
-      c.isActive = c.id === id;
+      c.isActive = String(c.id) === String(id);
     });
     saveDb();
     res.json({ success: true });
@@ -422,25 +481,26 @@ export function createAdminRouter(): Router {
   });
 
   router.get('/DeviceInfo/:id', (req, res) => {
-    const dev = getDb().devices.find((d) => d.id === req.params.id || d.deviceId === req.params.id);
+    const dev = getDb().devices.find((d) => String(d.id) === req.params.id || d.deviceID === req.params.id);
     res.json({ success: true, data: dev ?? null });
   });
 
   router.put('/DeviceInfo', (req, res) => {
     const db = getDb();
-    const dev = db.devices.find((d) => d.id === req.body?.id || d.deviceId === req.body?.deviceId);
-    if (dev) Object.assign(dev, req.body);
+    const dev = db.devices.find((d) => String(d.id) === String(req.body?.id) || d.deviceID === req.body?.deviceID);
+    if (dev) {
+      Object.assign(dev, req.body, { updatedAt: new Date().toISOString() });
+    }
     saveDb();
     res.json({ success: true, data: dev });
   });
 
   router.put('/DeviceInfo/SetDeviceStatus', (req, res) => {
     const db = getDb();
-    const dev = db.devices.find((d) => d.id === req.body?.id || d.deviceId === req.body?.deviceId);
+    const dev = db.devices.find((d) => String(d.id) === String(req.body?.id) || d.deviceID === req.body?.deviceID);
     if (dev) {
-      dev.status = req.body?.status ?? (req.body?.isApproved ? 'Approved' : 'Rejected');
-      dev.isApproved = Boolean(req.body?.isApproved ?? dev.status === 'Approved');
-      dev.isActive = Boolean(req.body?.isActive ?? dev.isApproved);
+      dev.status = req.body?.status ?? (req.body?.isApproved ? 'Approved' : 'Disabled');
+      dev.updatedAt = new Date().toISOString();
       saveDb();
     }
     res.json({ success: true, data: dev });
@@ -452,7 +512,8 @@ export function createAdminRouter(): Router {
 
   router.post('/DeviceMenu', (req, res) => {
     const db = getDb();
-    const item = { id: Date.now(), isActive: true, ...req.body };
+    const menuName = String(req.body?.menuName || req.body?.name || '').trim();
+    const item = { id: Date.now(), isActive: true, menuName, name: menuName, ...req.body };
     db.deviceMenus.push(item);
     saveDb();
     res.json({ success: true, data: item });
@@ -460,15 +521,19 @@ export function createAdminRouter(): Router {
 
   router.put('/DeviceMenu', (req, res) => {
     const db = getDb();
-    const item = db.deviceMenus.find((m) => m.id === req.body?.id);
-    if (item) Object.assign(item, req.body);
+    const item = db.deviceMenus.find((m) => String(m.id) === String(req.body?.id));
+    if (item) {
+      Object.assign(item, req.body);
+      if (req.body?.menuName) item.name = req.body.menuName;
+      if (req.body?.name) item.menuName = req.body.name;
+    }
     saveDb();
     res.json({ success: true, data: item });
   });
 
   router.put('/DeviceMenu/SetStatus', (req, res) => {
     const db = getDb();
-    const item = db.deviceMenus.find((m) => m.id === req.body?.id);
+    const item = db.deviceMenus.find((m) => String(m.id) === String(req.body?.id));
     if (item) item.isActive = Boolean(req.body?.isActive);
     saveDb();
     res.json({ success: true });
@@ -476,8 +541,8 @@ export function createAdminRouter(): Router {
 
   router.delete('/DeviceMenu', (req, res) => {
     const db = getDb();
-    const ids = Array.isArray(req.body) ? req.body : [req.body?.id];
-    db.deviceMenus = db.deviceMenus.filter((m) => !ids.includes(m.id));
+    const ids = (Array.isArray(req.body) ? req.body : [req.body?.id]).map(String);
+    db.deviceMenus = db.deviceMenus.filter((m) => !ids.includes(String(m.id)));
     saveDb();
     res.json({ success: true });
   });
@@ -486,13 +551,9 @@ export function createAdminRouter(): Router {
     res.json({
       success: true,
       data: getDb().pdtUsers.map((p) => ({
-        employeeID: p.employeeCode,
-        employeeName: p.fullName,
-        employeeDepartment: 'Warehouse Operations',
-        deviceID: 'PDT-ATRI-01',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        lastActivityAt: new Date().toISOString(),
+        id: p.employeeID,
+        name: p.employeeName,
+        department: p.employeeDepartment || 'Warehouse Operations',
       })),
     });
   });
@@ -502,7 +563,7 @@ export function createAdminRouter(): Router {
   });
 
   router.get('/PdtUser/:id', (req, res) => {
-    const u = getDb().pdtUsers.find((p) => String(p.id) === req.params.id);
+    const u = getDb().pdtUsers.find((p) => String(p.id) === req.params.id || p.employeeID === req.params.id);
     res.json({ success: true, data: u ?? null });
   });
 
@@ -516,7 +577,7 @@ export function createAdminRouter(): Router {
 
   router.put('/PdtUser', (req, res) => {
     const db = getDb();
-    const u = db.pdtUsers.find((p) => p.id === req.body?.id);
+    const u = db.pdtUsers.find((p) => String(p.id) === String(req.body?.id) || p.employeeID === req.body?.employeeID);
     if (u) Object.assign(u, req.body);
     saveDb();
     res.json({ success: true, data: u });
@@ -524,7 +585,7 @@ export function createAdminRouter(): Router {
 
   router.put('/PdtUser/SetStatus', (req, res) => {
     const db = getDb();
-    const u = db.pdtUsers.find((p) => p.id === req.body?.id);
+    const u = db.pdtUsers.find((p) => String(p.id) === String(req.body?.id) || p.employeeID === req.body?.employeeID);
     if (u) u.isActive = Boolean(req.body?.isActive);
     saveDb();
     res.json({ success: true });
@@ -532,8 +593,8 @@ export function createAdminRouter(): Router {
 
   router.delete('/PdtUser', (req, res) => {
     const db = getDb();
-    const ids = Array.isArray(req.body) ? req.body : [req.body?.id];
-    db.pdtUsers = db.pdtUsers.filter((p) => !ids.includes(p.id));
+    const ids = (Array.isArray(req.body) ? req.body : [req.body?.id]).map(String);
+    db.pdtUsers = db.pdtUsers.filter((p) => !ids.includes(String(p.id)));
     saveDb();
     res.json({ success: true });
   });
@@ -579,17 +640,38 @@ export function createAdminRouter(): Router {
 
   router.put('/GeofencingSettings', (req, res) => {
     const db = getDb();
-    const existing = db.geofences.find((g) => g.id === req.body?.id || g.storeId === req.body?.storeId);
-    if (existing) Object.assign(existing, req.body);
-    else db.geofences.push({ id: Date.now(), ...req.body });
+    const store = String(req.body?.store ?? req.body?.storeName ?? '').trim();
+    const allowedRadius = Number(req.body?.allowedRadius ?? req.body?.radius ?? 250);
+    const existing = db.geofences.find(
+      (g) => (req.body?.id != null && String(g.id) === String(req.body.id)) || (store && g.store === store)
+    );
+    if (existing) {
+      Object.assign(existing, {
+        ...req.body,
+        store: store || existing.store,
+        allowedRadius,
+      });
+      saveDb();
+      res.json({ success: true, data: existing });
+      return;
+    }
+    const created = {
+      id: Date.now(),
+      store,
+      latitude: Number(req.body?.latitude ?? 0),
+      longitude: Number(req.body?.longitude ?? 0),
+      allowedRadius,
+      createdAt: new Date().toISOString(),
+    };
+    db.geofences.push(created);
     saveDb();
-    res.json({ success: true, data: existing ?? req.body });
+    res.json({ success: true, data: created });
   });
 
   router.delete('/GeofencingSettings', (req, res) => {
     const db = getDb();
-    const ids = Array.isArray(req.body) ? req.body : [req.body?.id];
-    db.geofences = db.geofences.filter((g) => !ids.includes(g.id));
+    const ids = (Array.isArray(req.body) ? req.body : [req.body?.id]).map(String);
+    db.geofences = db.geofences.filter((g) => !ids.includes(String(g.id)));
     saveDb();
     res.json({ success: true });
   });
@@ -599,12 +681,19 @@ export function createAdminRouter(): Router {
   });
 
   router.get('/ReturnAction', (_req, res) => {
-    res.json({ success: true, data: getDb().returnActions });
+    res.json(getDb().returnActions);
   });
 
   router.post('/ReturnAction', (req, res) => {
     const db = getDb();
-    const rec = { id: Date.now(), isActive: true, ...req.body };
+    const user = (req as Request & { currentUser: UserRecord }).currentUser;
+    const rec = {
+      id: Date.now(),
+      returnActions: String(req.body?.returnActions || req.body?.code || '').trim(),
+      description: String(req.body?.description || '').trim(),
+      createdBy: user.username,
+      isActive: true,
+    };
     db.returnActions.push(rec);
     saveDb();
     res.json({ success: true, data: rec });
@@ -633,11 +722,13 @@ export function createAdminRouter(): Router {
 
   router.post('/TwoFactorSetup/setup', (req, res) => {
     const user = (req as Request & { currentUser: UserRecord }).currentUser;
-    const secret = crypto.randomBytes(10).toString('hex').toUpperCase();
+    const base32Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const bytes = crypto.randomBytes(20);
+    const secret = Array.from(bytes, (b) => base32Chars[b % 32]).join('');
     user.twoFactorSecret = secret;
     saveDb();
     const otpauthUrl = `otpauth://totp/DynoPass:${encodeURIComponent(user.username)}?secret=${secret}&issuer=DynoPass`;
-    res.json({ success: true, data: { secret, manualKey: secret, qrCodeUri: otpauthUrl, otpauthUrl } });
+    res.json({ success: true, data: { enabled: user.twoFactorEnabled, secret, manualKey: secret, qrCodeUri: otpauthUrl, otpauthUrl } });
   });
 
   router.post('/TwoFactorSetup/confirm', (req, res) => {
@@ -658,6 +749,11 @@ export function createAdminRouter(): Router {
 
   router.post('/TwoFactorSetup/disable', (req, res) => {
     const user = (req as Request & { currentUser: UserRecord }).currentUser;
+    const code = String(req.body?.code || '').trim();
+    if (!/^\d{6}$/.test(code)) {
+      res.status(400).json({ success: false, message: 'Enter a valid 6-digit authenticator code.' });
+      return;
+    }
     user.twoFactorEnabled = false;
     user.twoFactorSecret = undefined;
     saveDb();

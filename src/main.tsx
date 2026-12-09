@@ -79,13 +79,9 @@ function FirstRunAdminSetup({ onComplete }: { onComplete: () => void }) {
         <p className="lede">
           Claim the administrator account to initialize your Dyno Pass workspace.
         </p>
-        {error ? (
-          <p className="field-error" style={{ marginBottom: '12px' }}>
-            {error}
-          </p>
-        ) : null}
+        {error ? <p className="field-error">{error}</p> : null}
         <form onSubmit={handleSubmit}>
-          <div className="field" style={{ marginBottom: '12px' }}>
+          <div className="field">
             <label className="field__label" htmlFor="setup-username">
               Admin Username
             </label>
@@ -99,7 +95,7 @@ function FirstRunAdminSetup({ onComplete }: { onComplete: () => void }) {
               autoComplete="username"
             />
           </div>
-          <div className="field" style={{ marginBottom: '12px' }}>
+          <div className="field">
             <label className="field__label" htmlFor="setup-password">
               Password
             </label>
@@ -113,7 +109,7 @@ function FirstRunAdminSetup({ onComplete }: { onComplete: () => void }) {
               autoComplete="new-password"
             />
           </div>
-          <div className="field" style={{ marginBottom: '16px' }}>
+          <div className="field">
             <label className="field__label" htmlFor="setup-confirm">
               Confirm Password
             </label>
@@ -170,7 +166,7 @@ function BootstrapGate() {
   if (status === 'checking') {
     return (
       <div className="auth-screen">
-        <div className="auth-card" style={{ textAlign: 'center' }}>
+        <div className="auth-card">
           <div className="brand-lockup" style={{ justifyContent: 'center' }}>
             <img src="/assets/logo1-CVSUHJ7F.png" alt="Dyno Pass" />
             <div>

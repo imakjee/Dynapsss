@@ -1,4 +1,5 @@
 {
+  "schemaVersion": 3,
   "adminClaimed": false,
   "users": [],
   "roles": [
@@ -356,8 +357,15 @@
       "id": 77,
       "name": "Customer Account Statement",
       "parentID": 70,
-      "link": "/customer-account-Statement",
+      "link": "/customer-account-statement",
       "position": 7
+    },
+    {
+      "id": 78,
+      "name": "Customer Aging Report",
+      "parentID": 70,
+      "link": "/customer-aging-report",
+      "position": 8
     },
     {
       "id": 90,
@@ -876,6 +884,17 @@
     },
     {
       "roleId": "role-admin",
+      "resourceId": 78,
+      "allowedPermissions": [
+        "View",
+        "Create",
+        "Edit",
+        "Delete",
+        "Full Access"
+      ]
+    },
+    {
+      "roleId": "role-admin",
       "resourceId": 90,
       "allowedPermissions": [
         "View",
@@ -1072,17 +1091,30 @@
   "itemRequests": [
     {
       "id": "REQ-1001",
+      "requestID": "REQ-1001",
       "itemId": "GRO-000099001",
+      "itemID": "GRO-000099001",
       "itemName": "ORGANIC OLIVE OIL 500ML",
       "searchName": "ORGANIC OLIVE OIL 500ML",
+      "barcode": "8964009900101",
       "department": "GROCERY",
-      "section": "COOKING",
+      "section": "STAPLES",
       "category": "OILS",
       "subCategory": "OLIVE",
       "brand": "Borgess",
+      "origin": "Spain",
+      "source": "Imported",
       "uom": "PCS",
+      "vendorID": "VND-1002",
       "cost": 1850,
+      "wholesalePrice": 2150,
       "price": 2490,
+      "mrpPrice": 2550,
+      "categoryManager": "Ali Raza",
+      "packQty": 12,
+      "itemType": "Item",
+      "itemGroup": "GRO-FG",
+      "modelGroup": "FEFO",
       "status": "Submitted",
       "isNew": false,
       "isCreated": false,
@@ -1093,17 +1125,30 @@
     },
     {
       "id": "REQ-1002",
+      "requestID": "REQ-1002",
       "itemId": "FAS-000077210",
+      "itemID": "FAS-000077210",
       "itemName": "COTTON TOWEL SET 3PC",
       "searchName": "COTTON TOWEL SET 3PC",
+      "barcode": "8964007721004",
       "department": "FASHION",
       "section": "HOME TEXTILE",
       "category": "BATH",
       "subCategory": "TOWELS",
       "brand": "DynoHome",
+      "origin": "Pakistan",
+      "source": "Local",
       "uom": "SET",
+      "vendorID": "VND-1001",
       "cost": 1200,
+      "wholesalePrice": 1550,
       "price": 1890,
+      "mrpPrice": 1950,
+      "categoryManager": "Sana Tariq",
+      "packQty": 6,
+      "itemType": "Item",
+      "itemGroup": "FG",
+      "modelGroup": "FIFO",
       "status": "New",
       "isNew": true,
       "isCreated": false,
@@ -1117,8 +1162,16 @@
     {
       "journalId": "AUD-2026-001",
       "description": "Monthly Grocery & Staples Cycle Count",
+      "inventLocationId": "WH-CENT",
       "warehouse": "WH-CENT",
+      "site": "SITE-01",
       "status": "New",
+      "dateStart": "2026-12-08T09:00:00Z",
+      "dateCalc": null,
+      "dateEnd": null,
+      "deltaQty": -2,
+      "totalLines": 2,
+      "userId": "admin",
       "isNew": true,
       "isSubmitted": false,
       "isPosted": false,
@@ -1152,16 +1205,27 @@
   ],
   "transferOrders": [
     {
+      "id": 1,
       "transferId": "TO-000101",
       "transferNumber": "TO-000101",
+      "inventLocationIdFrom": "WH-CENT",
+      "inventLocationIdTo": "WH-ATRI",
       "fromWarehouse": "WH-CENT",
       "toWarehouse": "WH-ATRI",
+      "transferStatus": "Shipped",
       "status": "Shipped",
+      "journalId": "TJ-0001",
+      "postingDate": "2026-12-08T11:00:00Z",
       "shipDate": "2026-12-08",
       "receiveDate": "",
       "remarksShipped": "Dispatched via Van #04",
       "remarksReceived": "",
+      "gmRemarks": "Dispatched via Van #04",
+      "backJobStatus": "Completed",
       "createdBy": "admin",
+      "createdAt": "2026-12-08T08:30:00Z",
+      "modifiedBy": "admin",
+      "modifiedAt": "2026-12-08T11:00:00Z",
       "lines": [
         {
           "id": 1,
@@ -1216,7 +1280,10 @@
       "toWarehouse": "WH-ATRI",
       "status": "Shipped",
       "shipDate": "2026-12-08",
-      "receiveDate": "",
+      "receiptDate": "",
+      "createdDate": "2026-12-08",
+      "createdBy": "admin",
+      "modifiedBy": "admin",
       "remarksShipped": "Dispatched via Van #04",
       "remarksReceived": "",
       "createdDateTime": "2026-12-08T08:30:00Z",
@@ -1239,25 +1306,40 @@
   ],
   "purchaseOrders": [
     {
+      "id": 1,
       "purchId": "PO-2026-4401",
+      "billNo": "BILL-4401",
       "orderAccount": "VND-1002",
       "purchName": "Matco Foods Supply",
+      "inventLocationId": "WH-CENT",
+      "inventSiteId": "SITE-01",
       "warehouse": "WH-CENT",
-      "status": "Open order",
+      "deliveryName": "Central Warehouse Hub",
+      "journalId": "REC-4401",
+      "status": "Created",
       "deliveryDate": "2026-12-10",
+      "createdBy": "admin",
+      "employeeName": "System Administrator",
+      "createdAt": "2026-12-07T14:20:00Z",
       "createdDateTime": "2026-12-07T14:20:00Z",
+      "modifiedBy": "admin",
+      "modifiedAt": "2026-12-07T14:20:00Z",
       "lines": [
         {
           "id": 1,
           "purchId": "PO-2026-4401",
           "lineNumber": 1,
           "itemId": "GRO-000088102",
+          "productName": "BASMATI RICE SUPER KERNEL 5KG",
           "itemName": "BASMATI RICE SUPER KERNEL 5KG",
           "barcode": "8964008810205",
+          "unitID": "BAG",
+          "unit": "BAG",
+          "quantityOrdered": 100,
+          "quantityReceived": 0,
           "orderedQty": 100,
           "receivedQty": 0,
           "remainQty": 100,
-          "unit": "BAG",
           "unitPrice": 1620
         }
       ]
@@ -1265,13 +1347,24 @@
   ],
   "salesOrders": [
     {
+      "id": 1,
       "salesId": "SO-2026-9001",
+      "purchId": "FR-PO-9001",
       "custAccount": "CUST-FR-01",
       "salesName": "Lahore Franchise Mart",
       "custGroup": "Franchise",
+      "inventSiteId": "SITE-01",
+      "psid": "",
+      "statusMessage": "Ready for picking",
+      "remarks": "Standard franchise replenishment",
       "salesStatus": 1,
       "status": "Open order",
+      "createdBy": "admin",
+      "createdByName": "System Administrator",
       "createdDateTime": "2026-12-08T12:00:00Z",
+      "modifiedBy": "admin",
+      "modifiedByName": "System Administrator",
+      "modifiedDateTime": "2026-12-08T12:00:00Z",
       "lines": [
         {
           "id": 1,
@@ -1292,24 +1385,34 @@
       "id": 1,
       "journalNumber": "MJ-0001",
       "journalId": "MJ-0001",
+      "journalNameId": "MOV-ADJ",
       "name": "MOV-ADJ",
       "description": "Damaged stock write-off",
       "siteId": "SITE-01",
       "wareHouse": "WH-ATRI",
       "warehouse": "WH-ATRI",
-      "status": "Open",
+      "status": 0,
+      "numOfLines": 1,
       "posted": false,
       "submitted": false,
+      "createdBy": "admin",
+      "createdAt": "2026-12-08T16:00:00Z",
       "createdDateTime": "2026-12-08T16:00:00Z",
+      "updatedAt": "2026-12-08T16:00:00Z",
       "lines": [
         {
           "id": 1,
           "journalId": 1,
+          "movementJournalId": 1,
+          "lineNumber": 1,
           "itemId": "BEV-000033419",
           "itemName": "MINERAL WATER 1.5L PACK OF 6",
+          "barcode": "8964003341906",
+          "unit": "BOX",
           "qty": -2,
           "costPrice": 410,
-          "lineAmount": -820
+          "lineAmount": -820,
+          "createdAt": "2026-12-08T16:00:00Z"
         }
       ],
       "attachments": []
@@ -1321,18 +1424,30 @@
       "journalNumber": "TJ-0001",
       "journalId": "TJ-0001",
       "description": "Rebalance stock to Gulberg outlet",
-      "transferId": "TRN-0001",
+      "transferId": "TO-000101",
       "fromWarehouse": "WH-CENT",
       "toWarehouse": "WH-GULB",
-      "status": "Open",
+      "status": 0,
+      "numOfLines": 1,
       "posted": false,
+      "createdBy": "admin",
+      "createdByName": "System Administrator",
+      "createdAt": "2026-12-08T17:15:00Z",
       "createdDateTime": "2026-12-08T17:15:00Z",
+      "postedBy": "",
+      "postedByName": "",
+      "updatedBy": "admin",
+      "updatedByName": "System Administrator",
+      "updatedAt": "2026-12-08T17:15:00Z",
       "lines": [
         {
           "id": 1,
           "transferJournalId": 1,
+          "lineNumber": 1,
           "itemId": "GRO-000088102",
           "itemName": "BASMATI RICE SUPER KERNEL 5KG",
+          "barcode": "8964008810205",
+          "unit": "BAG",
           "qty": 25
         }
       ]
@@ -1341,21 +1456,52 @@
   "customerRepairs": [
     {
       "caseId": "REP-2026-011",
+      "recId": 1011,
+      "store": "Flagship Atrium Store",
       "storeId": "STR-001",
+      "receiverId": "EMP-101",
+      "receiverName": "Bilal Ahmed",
+      "serialNum": "SN-ZBR-88219",
+      "status": 1,
+      "noOfDays": 3,
+      "dataAreaId": "DYNO",
       "customerName": "Kamran Siddiqui",
       "customerPhone": "0300-1234567",
-      "status": "In Progress",
       "createdDate": "2026-12-06",
+      "collectFromCustomer": "2026-12-06",
+      "collectFromCustomerRemarks": "Received at customer desk",
+      "sendToVendor": "",
+      "sendToVendorRemarks": "",
+      "receivedFromVendor": "",
+      "receiveFromVendorRemarks": "",
+      "issueToCustomer": "",
+      "itcRemarks": "",
+      "cReceiptNo": "RCP-7781",
+      "cCharges": 1200,
       "lines": [
         {
           "id": 1,
+          "recId": 1,
           "caseId": "REP-2026-011",
+          "customerName": "Kamran Siddiqui",
+          "phoneNumber": "0300-1234567",
+          "qty": 1,
+          "department": "ELECTRONICS",
           "itemId": "ELC-000019200",
           "itemName": "WIRELESS BARCODE SCANNER 2D",
+          "careOf": "Zebra Service Center",
+          "fault": "Charging cradle pin alignment",
           "issueDescription": "Charging cradle pin alignment",
+          "warranty": 1,
+          "vendorName": "Zebra Distribution",
+          "expectedDate": "2026-12-12",
+          "expectedAmount": 1200,
           "cReceiptNo": "RCP-7781",
           "cCharge": 1200,
           "vAmount": 850,
+          "profit": 350,
+          "createdBy": "admin",
+          "createdDateTime": "2026-12-06T10:00:00Z",
           "status": "Pending Vendor"
         }
       ]
@@ -1364,17 +1510,25 @@
   "fbrInvoices": [
     {
       "id": 1,
+      "invoiceSequence": "FBR-INV-2026-001",
       "invoiceNumber": "FBR-INV-2026-001",
       "invoiceType": "Sale Invoice",
       "invoiceDate": "2026-12-08",
-      "buyerNTN": "42101-8899112-3",
-      "buyerName": "Lahore Franchise Mart",
+      "fbrInvoiceNumber": "112233445566",
+      "status": "Approved",
+      "netAmount": 42000,
+      "subject": "Milk Supply Batch #12",
+      "buyerNTNCNIC": "42101-8899112-3",
+      "buyerBusinessName": "Lahore Franchise Mart",
       "buyerProvince": "Punjab",
       "buyerAddress": "Gulberg III, Lahore",
-      "totalAmount": 42000,
-      "taxAmount": 7560,
-      "status": "Approved",
-      "fbrInvoiceNo": "112233445566",
+      "buyerRegistrationType": "Registered",
+      "sellerNTNCNIC": "1234567-8",
+      "sellerBusinessName": "Dyno Retail Pvt Ltd",
+      "sellerProvince": "Sindh",
+      "sellerAddress": "Clifton Block 5, Karachi",
+      "createdBy": "admin",
+      "approvedBy": "admin",
       "lines": [
         {
           "id": 1,
@@ -1454,6 +1608,7 @@
       "storeId": "STR-001",
       "posId": "POS-100991",
       "sellerNTN": "1234567-8",
+      "sellerNTNCNIC": "1234567-8",
       "sellerBusinessName": "Dyno Retail Pvt Ltd",
       "sellerProvince": "Sindh",
       "sellerAddress": "Clifton Block 5, Karachi",
@@ -1463,9 +1618,13 @@
   ],
   "domains": [
     {
-      "id": "dom-1",
+      "id": 1,
       "domainName": "dynopass.local",
-      "description": "Corporate Active Directory",
+      "domainUserName": "svc_dynopass",
+      "password": "********",
+      "syncInterval": "6",
+      "startsAt": "08:00",
+      "timezone": "(GMT+5:00) Pakistan Standard Time (Asia/Karachi)",
       "isActive": true,
       "createdAt": "2026-12-01T00:00:00Z"
     }
@@ -1473,98 +1632,128 @@
   "d365Configs": [
     {
       "id": 1,
-      "name": "D365FO Production",
+      "clientId": "d365-client-001",
+      "clientSecret": "********",
       "tenantId": "tenant-demo-001",
-      "clientId": "client-app-001",
-      "resourceUrl": "https://d365.dynopass.example.com",
-      "companyCode": "DYNO",
+      "environment": "https://d365.dynopass.example.com",
       "isActive": true
     }
   ],
   "devices": [
     {
-      "id": "dev-1",
-      "deviceId": "PDT-ATRI-01",
-      "deviceName": "Zebra TC21 #01",
-      "macAddress": "00:1A:79:4B:12:01",
-      "storeId": "STR-001",
-      "warehouseId": "WH-ATRI",
+      "id": 1,
+      "deviceID": "PDT-ATRI-01",
+      "employeeID": "EMP-101",
+      "employeeName": "Bilal Ahmed",
+      "employeeDepartment": "Warehouse Operations",
+      "stores": [
+        "Flagship Atrium Store"
+      ],
+      "menus": [
+        {
+          "id": 1,
+          "menuName": "Transfer Receive"
+        },
+        {
+          "id": 2,
+          "menuName": "Stock Count"
+        }
+      ],
       "status": "Approved",
-      "isApproved": true,
-      "isActive": true,
-      "requestedAt": "2026-12-05T10:00:00Z"
+      "createdAt": "2026-12-05T10:00:00Z",
+      "updatedAt": "2026-12-05T10:30:00Z",
+      "lastActivityAt": "2026-12-09T09:10:00Z"
     },
     {
-      "id": "dev-2",
-      "deviceId": "PDT-CENT-04",
-      "deviceName": "Honeywell EDA52 #04",
-      "macAddress": "00:1A:79:4B:12:09",
-      "storeId": "STR-002",
-      "warehouseId": "WH-CENT",
+      "id": 2,
+      "deviceID": "PDT-CENT-04",
+      "employeeID": "EMP-102",
+      "employeeName": "Usman Tariq",
+      "employeeDepartment": "Inventory Control",
+      "stores": [
+        "Central Warehouse Hub"
+      ],
+      "menus": [
+        {
+          "id": 1,
+          "menuName": "Transfer Receive"
+        }
+      ],
       "status": "Pending",
-      "isApproved": false,
-      "isActive": false,
-      "requestedAt": "2026-12-09T07:30:00Z"
+      "createdAt": "2026-12-09T07:30:00Z",
+      "updatedAt": "2026-12-09T07:30:00Z",
+      "lastActivityAt": "2026-12-09T08:00:00Z"
     }
   ],
   "deviceMenus": [
     {
       "id": 1,
+      "menuName": "Transfer Receive",
       "name": "Transfer Receive",
       "code": "TO_RECV",
-      "icon": "truck",
-      "position": 1,
       "isActive": true
     },
     {
       "id": 2,
+      "menuName": "Stock Count",
       "name": "Stock Count",
       "code": "INV_AUDIT",
-      "icon": "clipboard",
-      "position": 2,
       "isActive": true
     },
     {
       "id": 3,
+      "menuName": "Price Checker",
       "name": "Price Checker",
       "code": "PRICE_CHK",
-      "icon": "tag",
-      "position": 3,
       "isActive": true
     }
   ],
   "pdtUsers": [
     {
       "id": 1,
-      "username": "pdt_karachi1",
-      "fullName": "Bilal Ahmed",
-      "employeeCode": "EMP-101",
-      "storeId": "STR-001",
-      "isActive": true
+      "employeeID": "EMP-101",
+      "employeeName": "Bilal Ahmed",
+      "employeeDepartment": "Warehouse Operations",
+      "isActive": true,
+      "isGeofencingEnabled": true,
+      "stores": [
+        "Flagship Atrium Store"
+      ],
+      "menus": [
+        {
+          "id": 1,
+          "menuName": "Transfer Receive",
+          "isActive": true
+        }
+      ]
     },
     {
       "id": 2,
-      "username": "pdt_central1",
-      "fullName": "Usman Tariq",
-      "employeeCode": "EMP-102",
-      "storeId": "STR-002",
-      "isActive": true
+      "employeeID": "EMP-102",
+      "employeeName": "Usman Tariq",
+      "employeeDepartment": "Inventory Control",
+      "isActive": true,
+      "isGeofencingEnabled": false,
+      "stores": [
+        "Central Warehouse Hub"
+      ],
+      "menus": [
+        {
+          "id": 2,
+          "menuName": "Stock Count",
+          "isActive": true
+        }
+      ]
     }
   ],
   "jobConfigs": [
     {
       "id": 1,
       "jobName": "Item Master Sync",
-      "intervalMinutes": 30,
+      "frequency": 30,
+      "startAt": "09:00",
       "isEnabled": true,
       "lastRun": "2026-12-09T09:00:00Z"
-    },
-    {
-      "id": 2,
-      "jobName": "Transfer Order Push",
-      "intervalMinutes": 15,
-      "isEnabled": true,
-      "lastRun": "2026-12-09T09:15:00Z"
     }
   ],
   "syncLogs": [
@@ -1572,13 +1761,17 @@
       "id": 1,
       "jobName": "Item Master Sync",
       "status": "Success",
-      "recordsProcessed": 1240,
-      "startedAt": "2026-12-09T09:00:00Z",
-      "completedAt": "2026-12-09T09:00:12Z"
+      "toBePushed": 0,
+      "pushedCount": 1240,
+      "syncStartedAt": "2026-12-09T09:00:00Z",
+      "syncCompletedAt": "2026-12-09T09:00:12Z"
     }
   ],
   "errorLogs": [],
   "globalSettings": {
+    "id": 1,
+    "inventoryAuditOffsetAccount": "5100-INV-ADJ",
+    "poReceivingMaxOverPerc": 10,
     "companyName": "Dyno Pass Retail ERP",
     "defaultCurrency": "PKR",
     "allowNegativeStock": false,
@@ -1603,40 +1796,41 @@
   "geofences": [
     {
       "id": 1,
-      "storeId": "STR-001",
-      "storeName": "Flagship Atrium Store",
+      "store": "Flagship Atrium Store",
       "latitude": 24.8138,
       "longitude": 67.0299,
-      "radiusMeters": 250,
-      "isActive": true
+      "allowedRadius": 250,
+      "createdAt": "2026-12-01T00:00:00Z"
     },
     {
       "id": 2,
-      "storeId": "STR-002",
-      "storeName": "Central Warehouse Hub",
+      "store": "Central Warehouse Hub",
       "latitude": 24.8607,
       "longitude": 67.0011,
-      "radiusMeters": 400,
-      "isActive": true
+      "allowedRadius": 400,
+      "createdAt": "2026-12-01T00:00:00Z"
     }
   ],
   "returnActions": [
     {
       "id": 1,
-      "code": "DMG",
+      "returnActions": "DMG - Damaged",
       "description": "Damaged in Transit",
+      "createdBy": "admin",
       "isActive": true
     },
     {
       "id": 2,
-      "code": "EXP",
+      "returnActions": "EXP - Expired",
       "description": "Near Expiry",
+      "createdBy": "admin",
       "isActive": true
     },
     {
       "id": 3,
-      "code": "EXC",
+      "returnActions": "EXC - Excess",
       "description": "Excess Quantity",
+      "createdBy": "admin",
       "isActive": true
     }
   ],
@@ -1644,7 +1838,9 @@
     {
       "id": 1,
       "agentId": "AGT-001",
+      "name": "Zebra ZD420 Label Printer",
       "printerName": "Zebra ZD420 Label Printer",
+      "suggestedLanguage": "ZPL",
       "ipAddress": "192.168.10.45",
       "storeId": "STR-001",
       "status": "Online"
@@ -1652,7 +1848,9 @@
     {
       "id": 2,
       "agentId": "AGT-001",
+      "name": "TSC TTP-244 Pro",
       "printerName": "TSC TTP-244 Pro",
+      "suggestedLanguage": "TSPL",
       "ipAddress": "192.168.10.46",
       "storeId": "STR-002",
       "status": "Online"
@@ -1660,11 +1858,31 @@
   ],
   "agents": [
     {
-      "id": "AGT-001",
-      "name": "Karachi Print Agent",
-      "storeId": "STR-001",
+      "agentId": "AGT-001",
+      "machineName": "KHI-POS-PRINT-01",
+      "osDescription": "Windows 11 Enterprise",
+      "connectedAt": "2026-12-09T08:00:00Z",
       "status": "Connected",
-      "lastSeen": "2026-12-09T09:20:00Z"
+      "printers": [
+        {
+          "id": 1,
+          "printerName": "Zebra ZD420 Label Printer",
+          "name": "Zebra ZD420 Label Printer",
+          "suggestedLanguage": "ZPL",
+          "ipAddress": "192.168.10.45",
+          "status": "Online",
+          "isDefault": true
+        },
+        {
+          "id": 2,
+          "printerName": "TSC TTP-244 Pro",
+          "name": "TSC TTP-244 Pro",
+          "suggestedLanguage": "TSPL",
+          "ipAddress": "192.168.10.46",
+          "status": "Online",
+          "isDefault": false
+        }
+      ]
     }
   ],
   "favorites": {},
